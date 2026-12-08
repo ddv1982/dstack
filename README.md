@@ -13,10 +13,11 @@ back to native tools otherwise.
 | `full-stop` | "full stop" | Same as `full-send`, but stops when the PR is ready for you to merge. |
 | `council` | "council" | Gets review from three models across three providers (pinning OpenAI to GPT Sol 6.1) in a bounded loop. |
 | `sol-loop` | "sol loop" | Reviews a change with GPT Sol 6.1 in a bounded loop until both agents agree. |
-| `file-pr` | "file a PR" | Files a concise PR that leads with the problem, not an implementation inventory. |
+| `file-pr` | "file a PR" | Files a concise PR that leads with the problem and verification proof, not an implementation inventory. |
 | `takeover` | "take over" | Finishes someone else's PR, branch, or agent thread while preserving contributor credit. |
 | `babysit-pr` | "babysit" | Watches a PR through CI and review bots and fixes real findings. |
 | `modernize` | "modernize" | Rebases an old PR and assesses whether it should be modernized, reworked, or closed. |
+| `catch-up` | "catch up" | Gets you back into an old thread: drops and cleans up obsolete work, or modernizes it and summarizes where it stands. |
 | `leaving-pr-comments` | (automatic) | Formats agent-authored GitHub PR and issue comments posted on your behalf. |
 
 Some skills call others. Install the ones they need too:
@@ -24,7 +25,7 @@ Some skills call others. Install the ones they need too:
 - `full-send` uses `sol-loop`, `file-pr`, and `babysit-pr`.
 - `full-stop` uses `full-send`.
 - `takeover` uses `modernize`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
-- `file-pr`, `babysit-pr`, and `modernize` use `leaving-pr-comments`.
+- `file-pr`, `babysit-pr`, `modernize`, and `catch-up` use `leaving-pr-comments`.
 
 ## Install and sync
 

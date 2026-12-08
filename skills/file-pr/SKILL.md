@@ -37,17 +37,26 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
+Include a brief **Verification** section stating how you proved the change
+(repro command output, temporary test run before cleanup, scenario run, or
+before/after captures). When no permanent test cleared the repo's bar, write
+`Tests kept: none` and show the proof instead.
+
 When combining sections from other skills, keep the description in this order:
 
 1. Problem and solution (plus screenshots/videos for UI changes when helpful)
-2. Proof line (when using `full-send` / `full-stop`)
+2. Verification section (how you proved the change)
 3. Review summary (when using `sol-loop` or `council`)
 4. Closing attribution line
 
-End the description with the public model name and harness that made the
-changes, for example `Created with <model> in <harness>.` Include subagent
-models that wrote part of the change. Use the model name the harness reports;
-if model identity is unavailable, name the harness without guessing a model.
+End the description with the model name and harness that made the changes, for
+example `Created with <model> in <harness>.` Include subagent models that wrote
+part of the change. Use the human-readable model name reported by the harness,
+runtime info, or model catalog rather than a raw slug. Treat models reported by
+the harness as public by default; do not omit or replace a known model name
+because it is newer than your training cutoff or unfamiliar. Use the harness
+name alone only when the harness does not expose a model identity, and never
+substitute another model's name.
 
 ## Submission
 

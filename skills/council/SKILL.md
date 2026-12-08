@@ -46,10 +46,14 @@ blocker rather than substituting.
 
 ## Rounds and scope
 
-For a code review, ask each delegate for a score out of 10. Count each full
-review pass as one round; a fresh review after fixes starts a new round. In T3
-Code, always start a fresh `delegate_task` per round — never reuse a child
-thread with `t3_thread_send`.
+For a code review, ask each delegate for a score out of 10. Tell code-review
+delegates not to deduct points for missing permanent tests on narrow fixes, UI
+polish, or exotic edges when the author provides verification proof, and to
+flag low-value or redundant new tests in the diff.
+
+Count each full review pass as one round; a fresh review after fixes starts a
+new round. In T3 Code, always start a fresh `delegate_task` per round — never
+reuse a child thread with `t3_thread_send`.
 
 Collect the responses and summarize useful findings, disagreements, and
 recommended next steps. If you agree with their recommendations, make the
@@ -59,8 +63,8 @@ smallest changes needed and request a fresh review covering the updated diff.
 - Stop early when all blocking delegates are satisfied or only nits remain.
 - If a disagreement persists or the round cap is reached, summarize both sides
   concisely and let the user decide.
-- Fight scope creep on every round. Decline out-of-scope suggestions and nits
-  rather than expanding the change.
+- Fight scope creep on every round. Never add tests or extract helpers solely
+  to satisfy optional nits or chase a higher score once real bugs are fixed.
 
 ## Reporting
 

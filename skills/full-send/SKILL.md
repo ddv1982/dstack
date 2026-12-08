@@ -33,8 +33,9 @@ Use the method that gives direct proof and list it in the report.
 
 Rules about how to test still apply. Follow rules that name the correct
 command, fixture, or check. This permission only removes the ask-first or
-leave-it-to-the-user step. If a preferred method cannot prove the change, use a
-gated method under this permission.
+leave-it-to-the-user step; it does not override a repo's keep bar for permanent
+CI tests. If a preferred method cannot prove the change, use a gated method
+under this permission.
 
 It covers only the tests needed for this task. It does not add permission for
 the steps under *Asking the user*, such as production changes or data deletion,
@@ -52,8 +53,9 @@ and it does not bypass a harness or system approval prompt if one appears.
    brief.
 4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
    branch first; if the rebase resolves meaningful conflicts, re-prove and
-   re-verify the behavior diff. Add one short line to the PR description saying
-   how you proved the change.
+   re-verify the behavior diff. Include a brief Verification section showing
+   how you proved the change (`Tests kept: none` is fine when no permanent test
+   cleared the bar).
 5. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI
    failures. Get proof for each fix before you push it, and re-verify behavior
    changes with `sol-loop` when needed so proof and review cover the final diff.
@@ -91,8 +93,12 @@ reproduction, or a screenshot. Use the most direct proof the change allows:
 - Reproduce the original failure, apply the fix, then watch the same
   reproduction pass.
 - Run the checks that the repo's CI runs (typecheck, lint, tests).
-- Add one focused test that fails without the fix when the behavior has none
-  and the repo has a test setup.
+- Proof is not automatically a permanent CI test. A temporary test that fails
+  before the fix and passes after is valid proof; delete it before committing
+  unless it clears the repo's testing bar (or, if the repo has none, guards a
+  realistic user-facing regression that types, lint, and existing tests miss).
+  Record ephemeral proof in the PR Verification section (`Tests kept: none` is
+  fine).
 - For UI and runtime behavior, run the app and inspect the change directly.
   Green mocked tests do not prove that the user experience works. Attach
   screenshots to the PR when they help and you have a way to upload them.

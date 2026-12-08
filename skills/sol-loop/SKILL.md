@@ -19,8 +19,8 @@ scope creep and push back when a finding is wrong or out of scope.
 - Extend to 5 rounds only for security, permissions, auth, data loss, or
   state/concurrency issues while a `blocker` or `should` remains open with
   evidence, or when the user asks.
-- Stop early if a round returns only nits. Declined nits and comment-, doc-, or
-  format-only edits do not need a new round.
+- Stop early if a round returns only nits. Declined nits, comment/doc/format-only
+  fixes, and deleting or trimming low-value tests do not need a new round.
 - One reviewer only. Sol must not start subagents or extra reviewers.
 - Keep a ledger tracking each finding's id, severity, outcome, and usage (if
   returned). Never guess usage.
@@ -77,7 +77,10 @@ Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <res
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
 Read surrounding code. Find bugs, broken callers, mismatch with intent.
 Skip style unless it hides a bug. Hold to the smallest change. Flag code,
-tests, or guards the intent does not need. Other paths, rare cases, small
+guards, or low-value/redundant tests the intent does not need (name the fix:
+delete, trim, or fold). Do not ask for permanent tests on rare cases, UI
+polish, or nits; ask for a test only when you name the realistic future
+regression and why existing checks miss it. Other paths, rare cases, small
 perf, extra compat: nits.
 blocker = intended case wrong. should = real bug callers will hit, in intent. nit = rest.
 Reply:
@@ -88,12 +91,14 @@ S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion> (stable ids)
 ## 3. Answer findings
 
 Verify each finding and its severity against the code yourself. Another path, a
-rare edge case, or a small performance cost is a nit regardless of how it was
-labeled.
+rare edge case, a small performance cost, or a bare "add a test" ask that does
+not clear the repo's testing bar is a nit regardless of how it was labeled.
 
 - **Agree:** make the smallest fix. Prefer deleting or narrowing code over
-  adding a new lock, cache, helper, or option. Fix the case that happened, and
-  add one focused test that fails without the fix if the intent needs it.
+  adding a new lock, cache, helper, or option. Fix the case that happened and
+  prove the fix (repro, throwaway test, or runtime check). Commit a permanent
+  test only if it clears the repo's testing bar; delete throwaway repro tests
+  after verifying. Never add tests to satisfy a nit or optional suggestion.
 - **Disagree:** explain why with concrete evidence (`file:line`, test, or
   command output).
 - **Out of scope or nit:** decline in one line and list as a follow-up.
@@ -128,7 +133,8 @@ the PR description above the closing model/harness line:
 
 `Reviewed with sol-loop: <N> rounds with <model>. Sol verdict: approved.`
 
-Add `on <effort>` only if verified.
+Use the human-readable model name reported by the harness or catalog (never
+substitute another model), and add `on <effort>` only if verified.
 
 Report: rounds, model, what changed from Sol's review, diff size before/after,
 fixed and declined findings with reasons, usage if exposed (otherwise say not

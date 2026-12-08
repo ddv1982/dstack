@@ -1,0 +1,4 @@
+interface:
+  display_name: "Catch Up"
+  short_description: "Drop obsolete thread work or modernize and summarize where it stands"
+  default_prompt: "Use $catch-up to check if this thread's work is still needed, drop and clean it up if obsolete, or modernize it and give me an ELI5."
