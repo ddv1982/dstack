@@ -47,16 +47,18 @@ checks in the brief.
 
 ## 2. Start Sol
 
-Use GPT Sol 6.1 (`gpt-6.1-sol`) at `high` reasoning effort (when supported)
+Use GPT Sol 6.1 (`gpt-6.1-sol`) at `medium` reasoning effort (when supported)
 unless the user explicitly names another version or effort. Do not select Sol
 6.2 or a latest-Sol alias.
 
 In T3 Code, call `orchestrator_capabilities` to resolve the exact Sol 6.1 model
 ID. If Sol 6.1 is unavailable, report the blocker instead of substituting.
-Record provider, model, and effort only if exposed. Start a fresh
-`delegate_task` every round (`role: "review"`, `mode: "async"`), saving
-`taskId` and using a new `clientRequestId` per round. `childThreadId` is for
-reading history, not for sending follow-up rounds — never use `t3_thread_send`,
+Set `target.model` to the resolved model ID on every review round. When the
+catalog supports the chosen effort, pass it explicitly in
+`target.options.reasoningEffort`. Record provider, model, and effort only if
+exposed. Start a fresh `delegate_task` every round (`role: "review"`,
+`mode: "async"`), saving `taskId` and using a new `clientRequestId` per
+round. Use `childThreadId` to read history. Never use `t3_thread_send`,
 `create_threads`, or `t3_thread_launch` for review.
 
 If T3 tools are not listed, try one direct capability call. Outside T3 Code,
