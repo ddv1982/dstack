@@ -1,7 +1,7 @@
 ---
 name: modernize
 description: >-
-  For getting old prs up to date. Use when asked to rebase a pr or
+  For getting old PRs up to date. Use when asked to rebase a PR or
   "modernize".
 ---
 
@@ -12,14 +12,16 @@ PR still belongs in the product.
 
 ## Guardrails
 
-- Always check to make sure you have pulled latest origin for your branch, main
-  branch, and any other branch related to your work before starting.
+- Always fetch latest `origin` for the PR branch, base branch, and any other
+  related branches before starting. Do not pull into or mutate an active dirty
+  branch.
 - Treat existing worktree changes as user-owned. Use a disposable worktree when
   the active worktree is dirty or is being used for other work.
 - Modernizing authorizes rebasing and updating the PR branch. It does not
   authorize merging, closing, changing the base branch, or expanding scope.
 - Never use an unqualified force push. Update a rebased branch with
-  `--force-with-lease` against the head SHA observed before the rebase.
+  `--force-with-lease=<branch>:<observed-sha>` tied to the remote head SHA
+  observed before the rebase.
 - Do not post a PR comment unless the user asked for one. Use the
   `leaving-pr-comments` skill for every comment posted on the user's behalf.
 
@@ -83,8 +85,9 @@ For a `MODERNIZE` disposition:
    and no already-landed behavior was reintroduced.
 5. Run the repository's focused checks for the touched area. Distinguish real
    failures from pre-existing or infrastructure failures.
-6. Push with `--force-with-lease` tied to the previously observed remote head.
-   If the lease fails, fetch and reassess rather than overwriting new work.
+6. Push with `--force-with-lease=<branch>:<observed-sha>` tied to the
+   previously observed remote head. If the lease fails, fetch and reassess
+   rather than overwriting new work.
 
 Do not merge the PR.
 

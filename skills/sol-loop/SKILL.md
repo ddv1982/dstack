@@ -1,68 +1,73 @@
 ---
 name: sol-loop
-description: Use when the user says "sol loop".
+description: Use when the user says "sol loop" or "sol-loop".
 ---
 
 # sol-loop
 
 This is a workflow for making your code changes more correct before (or
-sometimes after) filing a pull request. tl;dr - use OpenAI's GPT Sol 6.1 to review
-your code in a loop.
+sometimes after) filing a pull request. tl;dr — use OpenAI's GPT Sol 6.1 to
+review your code in a loop.
 
-Make the most minimal possible changes to appease the Sol reviewers. Be careful
-of scope creep and don't be scared to push back.
+Make the most minimal possible changes to address valid findings. Guard against
+scope creep and push back when a finding is wrong or out of scope.
 
 ## Budget
 
-- Default: 3 rounds total. Round 1 is full. Later rounds check only
+- Default: 3 rounds total. Round 1 is a full review; later rounds check only
   changed code and open findings.
-- Extend to 5 only for security, permissions, auth, data loss, or
-  state/concurrency, while a blocker or should stays open with evidence. Or when
-  the user asks.
-- Stop early if a round returns only nits. Declined nits and comment,
-  doc, or format-only fixes need no new round.
-- One reviewer only. Sol must not start subagents or reviewers.
-- Keep a ledger: id, severity, outcome, usage if returned. Never guess it.
+- Extend to 5 rounds only for security, permissions, auth, data loss, or
+  state/concurrency issues while a `blocker` or `should` remains open with
+  evidence, or when the user asks.
+- Stop early if a round returns only nits. Declined nits and comment-, doc-, or
+  format-only edits do not need a new round.
+- One reviewer only. Sol must not start subagents or extra reviewers.
+- Keep a ledger tracking each finding's id, severity, outcome, and usage (if
+  returned). Never guess usage.
 
 ## 1. Scope
 
-Run `git status --short`. Do not stash, discard, or include unrelated
-changes. Limit review to the change paths if they separate cleanly.
-Otherwise stop and ask.
+Run `git status --short`. Do not stash, discard, or include unrelated changes.
+Limit the review to the change paths if they separate cleanly; otherwise stop
+and ask.
 
 Find the base after `git fetch origin`:
 
-- PR: `gh pr view <n> --json baseRefName,headRefOid`. Check out the branch
-  only if clean. Confirm `HEAD` is the PR head, or ahead only by this
-  change. Base: `git merge-base HEAD origin/<baseRefName>`.
-- Local: `git merge-base HEAD origin/<default-branch>`. No remote: a base
-  the user names, or `HEAD` for uncommitted changes only.
+- **PR:** run `gh pr view <n> --json baseRefName,headRefOid`. Check out the
+  branch only if the working tree is clean. Confirm `HEAD` is the PR head or
+  ahead only by this change. Base: `git merge-base HEAD origin/<baseRefName>`.
+- **Local:** `git merge-base HEAD origin/<default-branch>`. With no remote, use
+  a base the user names, or `HEAD` for uncommitted changes only.
 
-The change is base to working tree in those paths, with untracked files.
-Use one diff command all rounds. State intent and out-of-scope in 1-2
-sentences. Run covering checks. Do not send code this change breaks. Note
-missing or pre-failing checks in the brief.
+The change under review is base to working tree in those paths, including
+untracked files. Use the same diff command across all rounds. State the intent
+and what is out of scope in 1–2 sentences. Run relevant checks before sending
+and do not submit code that this change breaks; note missing or pre-failing
+checks in the brief.
 
 ## 2. Start Sol
 
-Use Sol 6.1 (`gpt-6.1-sol`) unless the user explicitly names another
-version. Do not select Sol 6.2 or a latest-Sol alias. In T3, call
-`orchestrator_capabilities` to resolve the exact Sol 6.1 model ID. If Sol 6.1
-is unavailable, report the blocker instead of substituting. Record provider,
-model, and effort only if exposed. Use `delegate_task` every round (`role: "review"`,
-`mode: "async"`). Save `taskId`. New `clientRequestId` per round.
-`childThreadId` is storage, not the next target. Do not use
-`t3_thread_send`, `create_threads`, or `t3_thread_launch` for review.
+Use GPT Sol 6.1 (`gpt-6.1-sol`) at `high` reasoning effort (when supported)
+unless the user explicitly names another version or effort. Do not select Sol
+6.2 or a latest-Sol alias.
 
-If T3 tools are not listed, try one direct capability call. Outside T3, use
-a native Sol 6.1 subagent and keep its ID. In Claude Code, use a custom subagent
-only if it is set up to run Sol 6.1. If no route runs the selected version,
-report the blocker. Do
-not substitute a model.
+In T3 Code, call `orchestrator_capabilities` to resolve the exact Sol 6.1 model
+ID. If Sol 6.1 is unavailable, report the blocker instead of substituting.
+Record provider, model, and effort only if exposed. Start a fresh
+`delegate_task` every round (`role: "review"`, `mode: "async"`), saving
+`taskId` and using a new `clientRequestId` per round. `childThreadId` is for
+reading history, not for sending follow-up rounds — never use `t3_thread_send`,
+`create_threads`, or `t3_thread_launch` for review.
 
-Do not edit scoped files while review runs. Wait for the notice. Do not
-poll or start a second reviewer. Timeout, error, or no reply is not
-approval. On failure, cancel, verify stop, restart with the ledger.
+If T3 tools are not listed, try one direct capability call. Outside T3 Code,
+use a native Sol 6.1 subagent and keep its ID. In Claude Code, use a custom
+subagent only if it is configured to run Sol 6.1. If no route can run the
+selected version, report the blocker. Do not substitute a model.
+
+Do not edit scoped files while review runs. Wait for the completion notice; do
+not poll or start a second reviewer. A timeout, error, or missing reply is not
+approval. On failure, cancel the task, confirm it stopped, and restart with the
+ledger.
 
 Round 1 brief (T3 children get no history):
 
@@ -82,41 +87,49 @@ S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion> (stable ids)
 
 ## 3. Answer findings
 
-Check each finding and severity yourself. Another path, rare case, or
-small cost is a nit, whatever label it came with.
+Verify each finding and its severity against the code yourself. Another path, a
+rare edge case, or a small performance cost is a nit regardless of how it was
+labeled.
 
-- Agree: smallest fix. Prefer delete or narrow over new lock, cache,
-  helper, or option. Fix the case that happened. Add one focused test
-  that fails without the fix, if intent needs it.
-- Disagree: say why, with evidence (file:line, test, output).
-- Out of scope or nit: decline in one line. List as follow-up.
+- **Agree:** make the smallest fix. Prefer deleting or narrowing code over
+  adding a new lock, cache, helper, or option. Fix the case that happened, and
+  add one focused test that fails without the fix if the intent needs it.
+- **Disagree:** explain why with concrete evidence (`file:line`, test, or
+  command output).
+- **Out of scope or nit:** decline in one line and list as a follow-up.
 
-Update the ledger. Re-run checks and `git diff --shortstat <base>`. If
-review grew the diff, cut first. Do not agree just to end the loop.
+Update the ledger, re-run checks, and check `git diff --shortstat <base>`. If
+review fixes grew the diff unnecessarily, trim first. Do not agree just to end
+the loop.
 
 ## 4. Next round
 
-Start one only if budget remains and a blocker or should is open, behavior code
-changed, or approval does not cover the current behavior diff. Use a fresh
-`delegate_task` in T3, or follow up the saved native ID. Send the round 1 brief,
-the ledger (`fixed:` / `disagree:` / `declined:` + evidence), the same base
-diff, and the change since last round. Tell Sol: open ids and changed code only.
-Mark each old id `resolved` or `still open: <reason>`.
+Start another round only if budget remains and a `blocker` or `should` is still
+open, behavior code changed, or approval does not cover the current behavior
+diff. Use a fresh `delegate_task` in T3 Code, or follow up on the saved native
+subagent ID elsewhere.
+
+Send the Round 1 brief, the ledger (`fixed:` / `disagree:` / `declined:` with
+evidence), the same base diff command, and the changes since the last round.
+Tell Sol to check only open IDs and changed code, marking each prior ID
+`resolved` or `still open: <reason>`.
 
 ## 5. Stop and ship
 
-Agreed: APPROVE on the current behavior diff, no blocker or should open,
-no concern of your own. Stuck: an item stays disputed after two replies,
-or budget ends. Show both sides in 2-3 lines each. The user decides.
-Budget end is not approval.
+- **Agreed:** `APPROVE` on the current behavior diff, no open `blocker` or
+  `should`, and no remaining concern of your own.
+- **Stuck:** an item stays disputed after two replies, or the budget ends. Show
+  both sides in 2–3 lines each and let the user decide. Running out of budget
+  is not approval.
 
-Do not push during the loop. Push after agreement only if the user asked
-to push, ship, or update the PR. If you push to a PR, add above the model
-blurb:
+Do not push during the loop. Push after agreement only if the user asked to
+push, ship, or update the PR. If the work has or ends in a PR, add this line in
+the PR description above the closing model/harness line:
 
-`Reviewed with sol-loop: <N> rounds with <model>. Sol verdict: approved`.
+`Reviewed with sol-loop: <N> rounds with <model>. Sol verdict: approved.`
 
 Add `on <effort>` only if verified.
 
-Report: rounds, model, what Sol changed, diff size before/after, fixed and
-declined findings with reasons, usage if exposed (else say not), pushed or not.
+Report: rounds, model, what changed from Sol's review, diff size before/after,
+fixed and declined findings with reasons, usage if exposed (otherwise say not
+exposed), and whether changes were pushed.

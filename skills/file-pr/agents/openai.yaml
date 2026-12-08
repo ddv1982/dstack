@@ -1,0 +1,4 @@
+interface:
+  display_name: "File PR"
+  short_description: "File a concise pull request leading with the problem"
+  default_prompt: "Use $file-pr to open a concise pull request for the current branch."
