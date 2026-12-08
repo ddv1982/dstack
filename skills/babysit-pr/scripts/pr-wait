@@ -68,6 +68,7 @@ STATE_DIR = Path.home() / ".local" / "state" / "pr-wait"
 # instead of replaying hours of comments as new events.
 STALE_STATE_SECONDS = 6 * 3600
 MAX_FAILED_POLLS = 10
+GH_TIMEOUT_SECONDS = 30
 TRANSIENT = re.compile(
     r"HTTP (5\d\d|429)|rate limit|timed? ?out|connection (reset|refused)|EOF|"
     r"temporar|could not resolve host|TLS handshake|Something went wrong",
@@ -121,10 +122,19 @@ def fail(message: str, code: int = 2) -> NoReturn:
 
 
 def gh(args: list[str], allow: tuple[int, ...] = (0,)) -> subprocess.CompletedProcess[str]:
-    """Run gh. Retries transient failures (HTTP 5xx or 429, network) with backoff."""
+    """Run gh. Retries transient failures (HTTP 5xx or 429, network, timeout) with backoff."""
     delay = 2
     for attempt in range(5):
-        proc = subprocess.run(["gh", *args], capture_output=True, text=True)
+        try:
+            proc = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=GH_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:
+            message = f"timed out after {GH_TIMEOUT_SECONDS}s"
+            if attempt == 4:
+                raise GhError(message, True)
+            log(f"gh {' '.join(args[:2])}: {message}; retry in {delay}s")
+            time.sleep(delay)
+            delay *= 2
+            continue
         transient = proc.returncode != 0 and bool(TRANSIENT.search(proc.stderr))
         if not transient and proc.returncode in allow:
             return proc
@@ -253,6 +263,7 @@ class Watcher:
         state = self.load()
         # First run for this PR: record what exists and report nothing.
         self.baseline = state is None
+        self.baseline_recorded = not self.baseline
         self.state: Json = state or {"reported": [], "summaries": {}, "base_oid": None, "merge_state": None}
         self.reported: set[str] = set(self.state["reported"])
         self.printed: set[str] = set()
@@ -292,7 +303,8 @@ class Watcher:
     def finish(self, code: int, lines: Sequence[str] = ()) -> NoReturn:
         for line in lines:
             self.say(line)
-        self.save()
+        if self.baseline_recorded:
+            self.save()
         sys.exit(code)
 
     def fetch_pr(self) -> Json:
@@ -492,6 +504,9 @@ class Watcher:
         ]
         summary = "; ".join(p for p in parts if p)
         checks_key = f"checks:{head}"
+
+        # Existing PR state has now been scanned, so saving state is safe.
+        self.baseline_recorded = True
 
         # Decide whether to stop. A green or ready line carries the same summary
         # as the checks line, so it marks that event as reported.

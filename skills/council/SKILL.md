@@ -30,9 +30,11 @@ substituting.
 
 ## Running reviews
 
-Give each delegate the request and relevant context. For review or feedback,
-keep their work read-only: instruct them not to edit files, commit, push,
-comment on PRs, watch PRs, or start subagents.
+Give each delegate the request and relevant context neutrally — state the goal,
+diff, and checks without priming them with your own conclusions or asking them
+to confirm your approach. For review or feedback, keep their work read-only:
+instruct them not to edit files, commit, push, comment on PRs, watch PRs, or
+start subagents.
 
 Do not wait idle. When a result arrives, verify its findings against the code
 at once and decide what to fix while the other delegates finish. Do not edit

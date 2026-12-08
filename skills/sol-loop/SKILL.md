@@ -117,13 +117,17 @@ subagent ID elsewhere.
 Send the Round 1 brief, the ledger (`fixed:` / `disagree:` / `declined:` with
 evidence), the same base diff command, and the changes since the last round.
 Tell Sol to check only open IDs and changed code, marking each prior ID
-`resolved` or `still open: <reason>`.
+`resolved` or `still open: <reason>`. If a follow-up round raises brand-new
+objections on untouched code outside open IDs and the changed lines, treat them
+as scope drift (decline as out of scope / follow-up) rather than extending the
+loop.
 
 ## 5. Stop and ship
 
 - **Agreed:** `APPROVE` on the current behavior diff, no open `blocker` or
   `should`, and no remaining concern of your own.
-- **Stuck:** an item stays disputed after two replies, or the budget ends. Show
+- **Stuck:** an item stays disputed after two replies, follow-up rounds diverge
+  onto unrelated code instead of closing open IDs, or the budget ends. Show
   both sides in 2–3 lines each and let the user decide. Running out of budget
   is not approval.
 
