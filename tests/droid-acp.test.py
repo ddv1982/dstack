@@ -207,6 +207,9 @@ class BridgeTest(unittest.TestCase):
                      "/path/to/file", "/unknown", "/review args"):
             self.assertEqual(self.send(prompt("a", text)), prompt("a", text))
         self.assertEqual(self.send(prompt("a", "/compress", "/context")), prompt("a", "/compress", "/context"))
+        attached = prompt("a", "/compact")
+        attached["params"]["prompt"].append({"type": "image", "mimeType": "image/png", "data": "AA=="})
+        self.assertEqual(self.send(attached), attached)
 
     def test_custom_commands(self):
         personal = self.personal.parent / "commands"

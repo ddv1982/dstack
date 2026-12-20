@@ -304,7 +304,8 @@ class Bridge:
 
     def prompt(self, session, message, original=None):
         blocks = [b for b in message["params"]["prompt"] if b["type"] == "text"]
-        found = action(blocks)
+        # Attachments go to Droid with the text rather than being dropped.
+        found = len(blocks) == len(message["params"]["prompt"]) and action(blocks)
         if found and found[0] not in self.native.get(session, ()):
             return self.start_action(session, message, *found)
         if session in self.actions:
