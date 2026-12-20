@@ -139,6 +139,11 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(items["compact"]["description"], "compact")
         self.assertEqual(items["compress"], {"name": "Compress", "description": "Compress"})
         self.assertEqual(sorted(items), ["compact", "compress", "context", "mcp", "other", "skills"])
+        for text in ("/compact", "/compress keep notes"):
+            self.assertEqual(self.send(prompt("b", text)), prompt("b", text))
+        self.write(prompt("b", "/context"))
+        self.assertIn("Context:", self.chat("b"))
+        self.assertEqual(self.receive(timeout=5)["result"], {"stopReason": "end_turn"})
 
     def chat(self, session):
         update = self.receive()["params"]

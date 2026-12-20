@@ -194,6 +194,7 @@ class Bridge:
         self.events = events
         self.executable = executable
         self.catalogs = {}
+        self.native = {}
         self.pending = {}
         self.opening = {}
         self.early = {}
@@ -225,6 +226,7 @@ class Bridge:
         for name in sorted(custom.keys() - native.keys() - ACTIONS.keys()):
             commands.append({"name": name, "description": custom[name]})
         self.catalogs[session] = aliases
+        self.native[session] = native.keys() & ACTIONS.keys()
         self.client(encode(message))
         waiting = self.pending.pop(session, None)
         if waiting:
@@ -303,7 +305,7 @@ class Bridge:
     def prompt(self, session, message, original=None):
         blocks = [b for b in message["params"]["prompt"] if b["type"] == "text"]
         found = action(blocks)
-        if found:
+        if found and found[0] not in self.native.get(session, ()):
             return self.start_action(session, message, *found)
         if session in self.actions:
             return self.fail(message, f"Droid is still running /{self.actions[session][1]}.")
@@ -369,6 +371,7 @@ class Bridge:
         elif not from_droid and method in ("session/cancel", "session/close", "session/load", "session/resume"):
             if method != "session/cancel":
                 self.catalogs.pop(session, None)
+                self.native.pop(session, None)
                 self.early.pop(session, None)
                 self.directories.pop(session, None)
                 if method != "session/close" and params.get("cwd"):
