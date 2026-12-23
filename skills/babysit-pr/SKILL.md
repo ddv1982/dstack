@@ -18,6 +18,13 @@ Never write your own polling or `sleep` loop. Use one watcher per PR:
   from this skill's directory (exit `0` = ready/merged, `1` = needs action,
   `2` = bad input).
 
+Record handles when starting dev servers, file watchers, or browsers. Before
+waiting, identify task-started browsers, dev servers, and file watchers this
+task doesn't need while waiting: close those browsers normally and stop those
+processes strictly by recorded handle (task ID, or PID after verifying its
+command line — never by port, process name, or pattern; leave user-owned
+servers, shared preview tabs, and PR watchers alone).
+
 If a wake needs no action, end your turn silently (never post "still waiting").
 If watching fails on GitHub rate limits, check
 `gh api rate_limit --jq .resources.graphql` and use REST endpoints

@@ -24,10 +24,11 @@ In T3 Code, start a fresh `delegate_task` for each reviewer each round.
 Elsewhere, use native subagents. If you cannot reach three providers or a
 selected member is unavailable, report the blocker without substituting models.
 
-Brief each delegate neutrally — state the goal, diff, and checks without
-priming them with your own conclusions or asking them to confirm your approach.
-Instruct them not to edit files, commit, push, comment on PRs, watch PRs, or
-start subagents.
+Brief each delegate neutrally — state the goal, diff, and any check results
+without priming them with your own conclusions or asking them to confirm your
+approach. Tell them not to rerun full builds, test suites, or browser suites
+(run only a targeted check when needed to confirm a finding), and not to edit
+files, commit, push, comment on PRs, watch PRs, or start subagents.
 
 For code reviews or `council N`, ask each delegate for a score out of 10. Tell
 them to flag low-value or redundant tests and not deduct points for missing

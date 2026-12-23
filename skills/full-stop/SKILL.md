@@ -33,8 +33,11 @@ review immediately and treat it as a blocker.
    [Dependabot updates](../full-send/SKILL.md#dependabot-updates) rule to
    select and verify compatible updates.
 2. **Prove it:** Verify every change directly (repro before/after, repo checks,
-   or running the app for UI/runtime work). Delete temporary repro tests unless
-   they clear the repo's testing bar.
+   or running the app for UI/runtime work). Run targeted checks while
+   iterating, then the repo's required local checks on the final diff. Run
+   heavy browser or build suites one at a time, and repeat affected checks
+   after fixes or conflict-resolving rebases. Delete temporary repro tests
+   unless they clear the repo's testing bar.
 3. **Open the PR:** Rebase onto the latest default branch (re-prove if
    meaningful conflicts were resolved) and open a real PR (not a draft) with a
    short problem/fix summary, a Verification note (`Tests kept: none` is fine),
@@ -52,10 +55,10 @@ review immediately and treat it as a blocker.
    [Stalled Codex review](../full-send/SKILL.md#stalled-codex-review) rule
    to decide whether to hand off. If someone else already merged
    it, report that instead. Before handing off, run
-   [clean-up](../clean-up/SKILL.md) only for scratch files that are no longer
-   needed — keep the PR's branch, worktree, and any proof or screenshots the
-   handoff references. Stop watching (`unwatch_pull_request` in T3 Code)
-   and hand off.
+   [clean-up](../clean-up/SKILL.md) only for scratch files and task-started
+   processes that are no longer needed — keep the PR's branch, worktree, and
+   any proof or screenshots the handoff references. Stop watching
+   (`unwatch_pull_request` in T3 Code) and hand off.
 
 ## WIP on pushback
 

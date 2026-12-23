@@ -29,8 +29,11 @@ review immediately and treat it as a blocker.
    smallest change that solves the goal. Also check open Dependabot PRs per
    *Dependabot updates* below.
 2. **Prove it:** Verify every change directly (repro before/after, repo checks,
-   or running the app for UI/runtime work). Delete temporary repro tests unless
-   they clear the repo's testing bar.
+   or running the app for UI/runtime work). Run targeted checks while
+   iterating, then the repo's required local checks on the final diff. Run
+   heavy browser or build suites one at a time, and repeat affected checks
+   after fixes or conflict-resolving rebases. Delete temporary repro tests
+   unless they clear the repo's testing bar.
 3. **Open the PR:** Rebase onto the latest default branch (re-prove if
    meaningful conflicts were resolved) and open a real PR (not a draft) with a
    short problem/fix summary, a Verification note (`Tests kept: none` is fine),
