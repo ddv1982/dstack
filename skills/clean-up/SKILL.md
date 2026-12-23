@@ -5,8 +5,8 @@ description: Remove temporary files, checkouts, and processes a task left behind
 
 # Clean Up
 
-Reclaim disk space by removing only temporary files, extra checkouts, and
-processes created by this task or its delegates.
+Reclaim disk space and memory by removing only temporary files, extra
+checkouts, and processes created by this task or its delegates.
 
 If the user asks only what is using space (including a bare "disk space"
 question), report what you find and delete nothing.
@@ -15,13 +15,14 @@ question), report what you find and delete nothing.
 
 1. **Scope:** Clean only what this task or its delegates created: scratch
    folders, test output, extra checkouts, temporary browser profiles created
-   for this task (never the user's real profile), and dev servers. Record
-   paths you create and have delegates report theirs. If you cannot show a
-   path belongs to this task — or a delegate failed or reported nothing —
-   leave it untouched and list it.
-2. **Stop:** Stop task-started processes strictly by recorded handle (task ID,
-   or PID after verifying its command line) — never by port, process name, or
-   pattern.
+   for this task (never the user's real profile), dev servers, file watchers,
+   and task-started browsers. Record paths and process handles you create and
+   have delegates report theirs. If you cannot show a path or process belongs
+   to this task — or a delegate failed or reported nothing — leave it
+   untouched and list it.
+2. **Stop:** Close task-started browsers normally, and stop task-started
+   processes strictly by recorded handle (task ID, or PID after verifying its
+   command line) — never by port, process name, or pattern.
 3. **Check:** Before deleting any path or checkout, confirm all of:
    - The work is merged or no longer needed. After a squash or rebase merge,
      compare `HEAD` with the merged PR's head SHA.
